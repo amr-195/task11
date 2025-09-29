@@ -1,0 +1,30 @@
+﻿@model List<task11.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Reservations Management";
+}
+<p>Reservations count: @ViewBag.Count</p>
+
+<h1>Reservations Management</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Patient Name</th>
+            <th>Doctor Name</th>
+            <th>Appointment Date</th>
+            <th>Appointment Time</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var reservation in Model)
+        {
+            <tr>
+                <td>@reservation.PName</td>
+                <td>@reservation.Doctor?.Name</td>
+                <td>@reservation.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                <td>@reservation.AppointmentTime</td>
+            </tr>
+        }
+    </tbody>
+</table>

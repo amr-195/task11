@@ -1,0 +1,86 @@
+﻿
+@model task11.Models.Appointment
+
+@{
+    ViewData["Title"] = "Complete Appointment";
+}
+
+<h1>Complete Appointment with @Model.Doctor?.Name</h1>
+
+<form asp-action="Enroll" method="post">
+    <input type="hidden" asp-for="DoctorId" />
+
+    <div class="form-group">
+        <label asp-for="PName">Patient Name:</label>
+        <input asp-for="PName" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="AppointmentDate">Appointment Date:</label>
+        <input asp-for="AppointmentDate" type="date" class="form-control"
+               onchange="loadAvailableSlots(this.value)" required />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="AppointmentTime">Appointment Time:</label>
+        <select asp-for="AppointmentTime" class="form-control" id="timeSlots" required>
+            <option value="">-- اختر وقت --</option>
+        </select>
+    </div>
+
+    <br />
+    <button type="submit" class="btn btn-primary">Complete Appointment</button>
+</form>
+
+@section Scripts {
+    <script>
+        function loadAvailableSlots(date) {
+            if (!date) return;
+
+            let doctorId = "@Model.DoctorId";
+
+            // Check if date is Friday or Saturday
+            let d = new Date(date);
+            let day = d.getDay(); // 0=Sunday, 5=Friday, 6=Saturday
+            if (day === 5 || day === 6) {
+                alert("الحجز غير متاح يوم الجمعة أو السبت");
+                document.getElementById("timeSlots").innerHTML = "<option value=''>-- لا يوجد مواعيد --</option>";
+                return;
+            }
+
+            fetch(`/Doctor/GetAvailableAppointments?doctorId=${doctorId}&date=${date}`)
+                .then(res => res.json())
+                .then(times => {
+                    let select = document.getElementById("timeSlots");
+                    select.innerHTML = "";
+
+                    if (times.length === 0) {
+                        select.innerHTML = "<option value=''>-- لا يوجد مواعيد متاحة --</option>";
+                    } else {
+                        times.forEach(t => {
+                            let opt = document.createElement("option");
+                            opt.value = t;
+                            opt.text = t;
+                            select.appendChild(opt);
+                        });
+                    }
+                })
+                .catch(err => console.error(err));
+        }
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
